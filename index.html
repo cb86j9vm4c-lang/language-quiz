@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>俄语日常学习 · 自主练习</title>
+<style>
+  :root{
+    --bg:#f4f6fb;
+    --card:#ffffff;
+    --primary:#2f6fed;
+    --primary-dark:#2559c7;
+    --ok:#12a150;
+    --ok-bg:#e8f8ee;
+    --bad:#e0374b;
+    --bad-bg:#fdecee;
+    --text:#1f2430;
+    --muted:#6b7280;
+    --border:#e3e7f0;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    font-size:16px;
+    line-height:1.6;
+    -webkit-text-size-adjust:100%;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .app{
+    max-width:640px;
+    margin:0 auto;
+    padding:16px 14px 44px;
+  }
+  header.top{
+    background:linear-gradient(135deg,#3b7bff,#2f5fe0);
+    color:#fff;
+    border-radius:16px;
+    padding:16px 16px 14px;
+    box-shadow:0 6px 18px rgba(47,95,224,.25);
+  }
+  h1{
+    font-size:19px;
+    margin:0 0 8px;
+    font-weight:800;
+    letter-spacing:.5px;
+  }
+  .goal{
+    font-size:13.5px;
+    margin:0;
+    line-height:1.6;
+    opacity:.96;
+  }
+  .goal b{ font-weight:700; }
+  .progress-wrap{ margin-top:12px; }
+  .progress-text{
+    font-size:12.5px;
+    opacity:.94;
+    margin-bottom:6px;
+    font-weight:600;
+  }
+  .progress-bar{
+    height:8px;
+    background:rgba(255,255,255,.32);
+    border-radius:99px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    width:0%;
+    background:#fff;
+    border-radius:99px;
+    transition:width .25s ease;
+  }
+
+  .score-box{
+    margin-top:14px;
+    border-radius:14px;
+    padding:14px 16px;
+    background:var(--card);
+    border:1px solid var(--border);
+    box-shadow:0 2px 10px rgba(31,36,48,.06);
+  }
+  .score-box.perfect{
+    background:var(--ok-bg);
+    border-color:#a9e2c0;
+  }
+  .score-box .big{
+    font-size:22px;
+    font-weight:800;
+    letter-spacing:.5px;
+  }
+  .score-box.perfect .big{ color:#0b6b34; }
+  .score-box .sub{
+    font-size:13px;
+    color:var(--muted);
+    margin-top:4px;
+  }
+  .score-box.perfect .sub{ color:#0b6b34; }
+
+  main#quiz{ display:block; }
+
+  .card{
+    background:var(--card);
+    border-radius:14px;
+    padding:14px 14px 10px;
+    margin-top:14px;
+    border:1px solid var(--border);
+    box-shadow:0 2px 10px rgba(31,36,48,.06);
+    scroll-margin-top:12px;
+  }
+  .q-head{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    margin-bottom:12px;
+  }
+  .q-num{
+    flex:0 0 auto;
+    width:24px;
+    height:24px;
+    border-radius:50%;
+    background:#eaf1ff;
+    color:var(--primary);
+    font-size:13px;
+    font-weight:800;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-top:2px;
+  }
+  .q-stem{
+    font-size:16px;
+    font-weight:600;
+    line-height:1.55;
+    flex:1;
+    word-break:break-word;
+  }
+
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .option{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    width:100%;
+    background:#f8f9fd;
+    border:1.5px solid var(--border);
+    border-radius:12px;
+    padding:11px 12px;
+    font-size:15.5px;
+    font-family:inherit;
+    color:var(--text);
+    text-align:left;
+    cursor:pointer;
+    transition:background .15s, border-color .15s, transform .1s;
+  }
+  .option:active{ transform:scale(.995); }
+  .opt-key{
+    flex:0 0 auto;
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    background:#e9ecf5;
+    color:var(--muted);
+    font-size:12px;
+    font-weight:800;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:background .15s, color .15s;
+  }
+  .opt-text{ flex:1; word-break:break-word; }
+
+  .option.selected{
+    background:#eaf1ff;
+    border-color:var(--primary);
+  }
+  .option.selected .opt-key{
+    background:var(--primary);
+    color:#fff;
+  }
+
+  .option.correct{
+    background:var(--ok-bg);
+    border-color:var(--ok);
+    color:#0b6b34;
+  }
+  .option.correct .opt-key{
+    background:var(--ok);
+    color:#fff;
+  }
+  .option.wrong{
+    background:var(--bad-bg);
+    border-color:var(--bad);
+    color:#a01f2e;
+  }
+  .option.wrong .opt-key{
+    background:var(--bad);
+    color:#fff;
+  }
+  .option[disabled]{ cursor:default; opacity:1; }
+
+  .feedback{
+    border-top:1px dashed var(--border);
+    margin-top:12px;
+    padding:10px 0 6px;
+    font-size:13.5px;
+    line-height:1.7;
+    color:#3a4152;
+  }
+  .feedback .row{ margin-bottom:5px; }
+  .feedback .row:last-child{ margin-bottom:0; }
+  .tag{
+    display:inline-block;
+    padding:1px 9px;
+    border-radius:99px;
+    font-size:12px;
+    font-weight:800;
+    margin-right:6px;
+    vertical-align:1px;
+  }
+  .tag.ok{ background:var(--ok-bg); color:#0b6b34; }
+  .tag.bad{ background:var(--bad-bg); color:#a01f2e; }
+  .answer-key{
+    font-weight:800;
+    color:#0b6b34;
+  }
+  .fb-explain{ color:#4a5162; }
+
+  .actions{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-top:18px;
+  }
+  .btn{
+    width:100%;
+    border:none;
+    border-radius:12px;
+    padding:14px;
+    font-size:16px;
+    font-weight:800;
+    font-family:inherit;
+    cursor:pointer;
+    letter-spacing:.5px;
+    transition:background .15s, transform .1s;
+  }
+  .btn:active{ transform:scale(.995); }
+  .btn-primary{
+    background:var(--primary);
+    color:#fff;
+    box-shadow:0 4px 14px rgba(47,95,224,.3);
+  }
+  .btn-primary:active{ background:var(--primary-dark); }
+  .btn-ghost{
+    background:#fff;
+    color:var(--primary);
+    border:1.5px solid #cfdcff;
+  }
+  .btn-ghost:active{ background:#f2f6ff; }
+
+  .tip{
+    font-size:12.5px;
+    color:var(--muted);
+    text-align:center;
+    margin:18px 0 0;
+    line-height:1.6;
+  }
+
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:26px;
+    transform:translate(-50%, 8px);
+    background:#1f2430;
+    color:#fff;
+    padding:11px 18px;
+    border-radius:99px;
+    font-size:13.5px;
+    font-weight:600;
+    z-index:99;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;
+    max-width:88%;
+    text-align:center;
+    box-shadow:0 8px 24px rgba(0,0,0,.22);
+  }
+  .toast.show{
+    opacity:.96;
+    transform:translate(-50%, 0);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>俄语日常学习 · 自主练习</h1>
+    <p class="goal">
+      <b>学习目标：</b>在“读书、写信、听音乐”等日常学习情境中，能根据语境正确选用
+      <span lang="ru">читать / писать / слушать</span> 的现在时形式
+      （<span lang="ru">Я читаю / Я пишу / Я слушаю</span>）。共 5 题，每题 1 分。
+    </p>
+    <div class="progress-wrap">
+      <div class="progress-text" id="progressText">已答 0 / 5</div>
+      <div class="progress-bar" role="progressbar" aria-label="答题进度">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </header>
+
+  <div id="scoreBox" class="score-box" hidden></div>
+
+  <main id="quiz"></main>
+
+  <div class="actions" id="actions"></div>
+
+  <p class="tip">交卷前可以随时点选或修改答案；如有漏答，系统会提示题号并自动定位。</p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var QUESTIONS = [
+    {
+      id: 'q1',
+      stem: 'Я ___ новую книгу. Это очень интересно.',
+      options: ['пишу', 'слушаю', 'читаю', 'читаешь'],
+      answer: 2,
+      explain: '语境是 «новую книгу»（一本新书）加上 «Это очень интересно»（这很有意思），说的是“读”书这件事；主语是 Я，所以用 читаю。其他选项：A «пишу» 表示“写”，写的是信或字，这里 «книгу» 配上“很有意思”指的是阅读，不是写作；B «слушаю» 表示“听”，听的是音乐、广播，不能说 слушать книгу；D «читаешь» 是第二人称 ты 的形式，与主语 Я 不一致。'
+    },
+    {
+      id: 'q2',
+      stem: 'Я ___ письмо бабушке.',
+      options: ['пишу', 'читаю', 'слушаю', 'пишешь'],
+      answer: 0,
+      explain: '«письмо бабушке» 指“写给奶奶的信”，动作是“写”，主语是 Я，所以用 пишу。其他选项：B «читаю» 是“读”，读的是别人写来的信，这里是自己写给奶奶，语义不通；C «слушаю» 是“听”，不能与 письмо 搭配；D «пишешь» 是第二人称 ты 的形式，与主语 Я 不一致。'
+    },
+    {
+      id: 'q3',
+      stem: '— Что ты делаешь в наушниках?\n— Я ___ музыку.',
+      options: ['читаю', 'пишу', 'слушаешь', 'слушаю'],
+      answer: 3,
+      explain: '«в наушниках»（戴着耳机）明确提示动作是“听”；答句的主语是 Я，所以用 слушаю。其他选项：A «читаю» 是“读”，戴着耳机读书不合常理，语境不符；B «пишу» 是“写”，与耳机没有关系；C «слушаешь» 是第二人称 ты 的形式，答句主语是 Я，人称不一致。'
+    },
+    {
+      id: 'q4',
+      stem: 'В библиотеке тихо. Я ___ журнал.',
+      options: ['пишу', 'читаю', 'слушаю', 'читаешь'],
+      answer: 1,
+      explain: '«В библиотеке тихо»（图书馆里很安静）和 «журнал»（杂志）共同提示动作是“读”；主语是 Я，所以用 читаю。其他选项：A «пишу» 是“写”，写的是作业或字，不能与 журнал 搭配；C «слушаю» 是“听”，杂志不是用来听的；D «читаешь» 是第二人称 ты 的形式，与主语 Я 不一致。'
+    },
+    {
+      id: 'q5',
+      stem: 'На доске новое слово. Я ___ его в тетрадь.',
+      options: ['слушаю', 'читаю', 'пишу', 'пишешь'],
+      answer: 2,
+      explain: '«На доске новое слово»（黑板上有个生词）加上 «в тетрадь»（记到本子里）表示“抄写”这个动作；主语是 Я，所以用 пишу。其他选项：A «слушаю» 是“听”，这里没有可听的对象；B «читаю» 是“读”，但 «в тетрадь» 表示方向和目的，读书不会“读进本子里”，语义不通；D «пишешь» 是第二人称 ты 的形式，与主语 Я 不一致。'
+    }
+  ];
+
+  var state = {
+    set: QUESTIONS.map(function (q) { return q.id; }),
+    answers: {},
+    submitted: false,
+    wrongIds: [],
+    score: null,
+    isRetry: false
+  };
+
+  var quizEl = document.getElementById('quiz');
+  var actionsEl = document.getElementById('actions');
+  var scoreBoxEl = document.getElementById('scoreBox');
+  var progressTextEl = document.getElementById('progressText');
+  var progressFillEl = document.getElementById('progressFill');
+  var toastEl = document.getElementById('toast');
+
+  var toastTimer = null;
+
+  function qById(id) {
+    for (var i = 0; i < QUESTIONS.length; i++) {
+      if (QUESTIONS[i].id === id) return QUESTIONS[i];
+    }
+    return null;
+  }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove('show');
+    }, 2400);
+  }
+
+  function answeredCount() {
+    var n = 0;
+    for (var i = 0; i < state.set.length; i++) {
+      if (state.answers[state.set[i]] !== undefined) n++;
+    }
+    return n;
+  }
+
+  function updateProgress() {
+    var total = state.set.length;
+    var done = answeredCount();
+    progressTextEl.textContent = '已答 ' + done + ' / ' + total;
+    progressFillEl.style.width = total ? (done / total * 100) + '%' : '0%';
+  }
+
+  function renderScore() {
+    if (!state.submitted) {
+      scoreBoxEl.hidden = true;
+      scoreBoxEl.innerHTML = '';
+      scoreBoxEl.className = 'score-box';
+      return;
+    }
+    var total = state.set.length;
+    var score = state.score;
+    var perfect = score === total;
+    scoreBoxEl.hidden = false;
+    scoreBoxEl.className = 'score-box' + (perfect ? ' perfect' : '');
+    var label = state.isRetry ? '本轮得分' : '得分';
+    var sub;
+    if (perfect) {
+      sub = state.isRetry ? '本轮全部正确，错题已全部攻克！' : '全部正确，太棒了！';
+    } else {
+      sub = '答对 ' + score + ' 题，答错 ' + (total - score) + ' 题。';
+    }
+    scoreBoxEl.innerHTML =
+      '<div class="big">' + label + ' ' + score + ' / ' + total + '</div>' +
+      '<div class="sub">' + sub + '</div>';
+  }
+
+  function renderActions() {
+    actionsEl.innerHTML = '';
+    if (!state.submitted) {
+      var submitBtn = document.createElement('button');
+      submitBtn.type = 'button';
+      submitBtn.className = 'btn btn-primary';
+      submitBtn.textContent = '交 卷';
+      submitBtn.addEventListener('click', submit);
+      actionsEl.appendChild(submitBtn);
+      return;
+    }
+    var wrongCount = state.wrongIds.length;
+    if (wrongCount > 0) {
+      var retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.className = 'btn btn-primary';
+      retryBtn.textContent = '只练错题（' + wrongCount + ' 题）';
+      retryBtn.addEventListener('click', retryWrong);
+      actionsEl.appendChild(retryBtn);
+    }
+    var resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'btn btn-ghost';
+    resetBtn.textContent = '全部重做';
+    resetBtn.addEventListener('click', resetAll);
+    actionsEl.appendChild(resetBtn);
+  }
+
+  function paintCard(id) {
+    var q = qById(id);
+    var card = document.getElementById('card-' + id);
+    if (!q || !card) return;
+
+    var chosen = state.answers[id];
+    var isRight = chosen === q.answer;
+
+    var btns = card.querySelectorAll('.option');
+    for (var i = 0; i < btns.length; i++) {
+      var btn = btns[i];
+      var idx = Number(btn.getAttribute('data-idx'));
+      btn.disabled = true;
+      btn.classList.remove('selected');
+      if (idx === q.answer) {
+        btn.classList.add('correct');
+      } else if (idx === chosen) {
+        btn.classList.add('wrong');
+      }
+    }
+
+    var fb = document.getElementById('fb-' + id);
+    if (!fb) return;
+    fb.hidden = false;
+
+    var letters = 'ABCD';
+    var chosenText = (chosen !== undefined && chosen !== null)
+      ? letters.charAt(chosen) + '. ' + q.options[chosen]
+      : '未作答';
+    var rightText = letters.charAt(q.answer) + '. ' + q.options[q.answer];
+
+    fb.innerHTML =
+      '<div class="row">' +
+        '<span class="tag ' + (isRight ? 'ok' : 'bad') + '">' + (isRight ? '回答正确' : '回答错误') + '</span>' +
+        '你的选择：<b>' + chosenText + '</b>' +
+      '</div>' +
+      '<div class="row">正确答案：<span class="answer-key">' + rightText + '</span></div>' +
+      '<div class="row fb-explain">' + q.explain + '</div>';
+  }
+
+  function onOptionClick(id, idx) {
+    if (state.submitted) return;
+    state.answers[id] = idx;
+
+    var card = document.getElementById('card-' + id);
+    if (card) {
+      var btns = card.querySelectorAll('.option');
+      for (var i = 0; i < btns.length; i++) {
+        var b = btns[i];
+        b.classList.toggle('selected', Number(b.getAttribute('data-idx')) === idx);
+      }
+    }
+    updateProgress();
+  }
+
+  function render() {
+    quizEl.innerHTML = '';
+
+    for (var i = 0; i < state.set.length; i++) {
+      (function (id, order) {
+        var q = qById(id);
+        if (!q) return;
+
+        var card = document.createElement('section');
+        card.className = 'card';
+        card.id = 'card-' + id;
+
+        var head = document.createElement('div');
+        head.className = 'q-head';
+        head.innerHTML =
+          '<span class="q-num">' + (order + 1) + '</span>' +
+          '<span class="q-stem" lang="ru">' + q.stem.replace(/\n/g, '<br>') + '</span>';
+        card.appendChild(head);
+
+        var opts = document.createElement('div');
+        opts.className = 'options';
+
+        for (var k = 0; k < q.options.length; k++) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option';
+          btn.setAttribute('data-idx', String(k));
+          btn.setAttribute('data-qid', id);
+          btn.innerHTML =
+            '<span class="opt-key">' + 'ABCD'.charAt(k) + '</span>' +
+            '<span class="opt-text" lang="ru">' + q.options[k] + '</span>';
+          if (state.answers[id] === k) {
+            btn.classList.add('selected');
+          }
+          (function (questionId, optionIdx) {
+            btn.addEventListener('click', function () {
+              onOptionClick(questionId, optionIdx);
+            });
+          })(id, k);
+          opts.appendChild(btn);
+        }
+        card.appendChild(opts);
+
+        var fb = document.createElement('div');
+        fb.className = 'feedback';
+        fb.id = 'fb-' + id;
+        fb.hidden = true;
+        card.appendChild(fb);
+
+        quizEl.appendChild(card);
+      })(state.set[i], i);
+    }
+
+    if (state.submitted) {
+      for (var j = 0; j < state.set.length; j++) {
+        paintCard(state.set[j]);
+      }
+    }
+
+    updateProgress();
+    renderActions();
+    renderScore();
+  }
+
+  function submit() {
+    if (state.submitted) return;
+
+    var missing = [];
+    for (var i = 0; i < state.set.length; i++) {
+      var id = state.set[i];
+      if (state.answers[id] === undefined) {
+        missing.push({ id: id, num: i + 1 });
+      }
+    }
+
+    if (missing.length > 0) {
+      var nums = [];
+      for (var m = 0; m < missing.length; m++) {
+        nums.push(missing[m].num);
+      }
+      showToast('还有第 ' + nums.join('、') + ' 题未作答，请先选择答案');
+      var firstCard = document.getElementById('card-' + missing[0].id);
+      if (firstCard && firstCard.scrollIntoView) {
+        firstCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      return;
+    }
+
+    state.submitted = true;
+    state.wrongIds = [];
+    state.score = 0;
+
+    for (var k = 0; k < state.set.length; k++) {
+      var qid = state.set[k];
+      var q = qById(qid);
+      if (state.answers[qid] === q.answer) {
+        state.score++;
+      } else {
+        state.wrongIds.push(qid);
+      }
+    }
+
+    render();
+
+    if (scoreBoxEl && scoreBoxEl.scrollIntoView) {
+      setTimeout(function () {
+        scoreBoxEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+  }
+
+  function retryWrong() {
+    state.set = state.wrongIds.slice();
+    state.answers = {};
+    state.submitted = false;
+    state.wrongIds = [];
+    state.score = null;
+    state.isRetry = true;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function resetAll() {
+    state.set = QUESTIONS.map(function (q) { return q.id; });
+    state.answers = {};
+    state.submitted = false;
+    state.wrongIds = [];
+    state.score = null;
+    state.isRetry = false;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
